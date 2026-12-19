@@ -68,19 +68,21 @@ Tools are temporarily unavailable while saving (including reads that could popul
 
 ## Develop
 
-Node.js 24 recommended.
+Install the dependencies with [Bun](https://bun.sh) 1.4.5 or newer; the tools run on Node.js 24 (recommended).
 
 ```sh
-npm ci
-npm run dev          # http://127.0.0.1:5173/spreadsheet-arena/
-npm test             # model, import/export, persistence, WebMCP tests
-npx playwright install chromium
-npm run build        # TypeScript + production bundle
-npm run test:e2e     # real Chromium against production bundle; build first
-npm run preview
+bun install --frozen-lockfile
+bun run dev          # http://127.0.0.1:5173/spreadsheet-arena/
+bun run test         # model, import/export, persistence, WebMCP tests
+bunx playwright install chromium
+bun run build        # TypeScript + production bundle
+bun run test:e2e     # real Chromium against production bundle; build first
+bun run preview
 ```
 
-The pinned spreadsheet libraries include indexed style lookup, selection-only rendering, criteria-range reuse, compact persistence, and effective Excel font inheritance. `npm` overrides ExcelJS's development-only UUID dependency to a patched version.
+Run the unit tests with `bun run test` (Vitest): `bun test` starts Bun's own test runner instead. `bunfig.toml` lets `bun add` and `bun update` take only versions published at least 3 days ago; the author's own `@ricsam/*` libraries are exempt by name: add a new one to its list when the app starts using it.
+
+The pinned spreadsheet libraries include indexed style lookup, selection-only rendering, criteria-range reuse, compact persistence, and effective Excel font inheritance. A `package.json` override moves ExcelJS's development-only UUID dependency to a patched version.
 
 ### Architecture
 
@@ -94,7 +96,7 @@ Native workbook filtering targets the pinned engine snapshot format; compatibili
 
 ## Deploy
 
-The public repository's `pages.yml` workflow verifies tests, builds and deploys `dist/` to GitHub Pages on relevant main pushes (or manual dispatch). Repository **Settings → Pages → Source: GitHub Actions** is required. The Vite base is `/spreadsheet-arena/`. No server, cluster resources, secrets or paid runners are required.
+The public repository's `pages.yml` workflow installs with Bun, verifies tests, builds and deploys `dist/` to GitHub Pages on relevant main pushes (or manual dispatch). Repository **Settings → Pages → Source: GitHub Actions** is required. The Vite base is `/spreadsheet-arena/`. No server, cluster resources, secrets or paid runners are required.
 
 Production JavaScript bundles link to separate `.js.map` files, deployed alongside them in `dist/assets/`. These public source maps include source content so browser DevTools can resolve production stack traces without a local checkout. They are not inlined into the runtime bundles and contain application/dependency code, never workbook data. This does not add error reporting or telemetry.
 
